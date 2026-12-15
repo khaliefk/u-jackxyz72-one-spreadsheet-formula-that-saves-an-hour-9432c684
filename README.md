@@ -7,12 +7,15 @@
 Bounty: https://make.fun/bounty/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684
 
 Entry for the make.fun bounty "One Spreadsheet Formula That Saves an Hour".
-The text gives one Excel 365 formula (LET + XLOOKUP + FILTER + HSTACK) that
-turns a ledger list and a bank export into a short exception list: only the
-lines missing from the bank or carrying a different amount spill out. It
-includes a four-row example table with the exact result, a when-to-use line,
-and an error checklist covering spill blockage, text-vs-number IDs, amounts
-imported as text, blank rows, duplicate IDs, and range limits.
+The text gives one Excel 365 formula (LET + UNIQUE + TOCOL + VSTACK +
+XLOOKUP + FILTER + SORTBY) that reconciles a ledger against a bank export
+in both directions. Every ID from either side is looked up on both sides,
+matched lines drop out, and only the breaks spill: missing from the bank,
+bank-only lines, and amount differences, each with its signed difference,
+sorted biggest break first. It includes a three-row example table with the
+exact spill, a when-to-use line, and an error checklist covering text-vs-
+numeric IDs, amounts stored as text, duplicate IDs, sign conventions, and
+the row limit.
 
 ## Run
 

@@ -1,31 +1,38 @@
 import os
 
-TITLE = "Excel 365: reconciliation exceptions in one paste"
+TITLE = "Excel 365: two-way reconciliation, only the breaks"
 
-FORMULA = """Paste in G2 (A:B Ledger ID/$, D:E Bank ID/$, headers row 1):
-=LET(id,A2:A1000,amt,B2:B1000,bid,D2:D1000,bamt,E2:E1000,m,XLOOKUP(id,bid,bamt,"MISSING"),FILTER(HSTACK(id,amt),(id<>"")*(m<>amt),"All matched"))"""
+SETUP = "Paste in G2, clear G:K below. A:B ledger ID/$, D:E bank ID/$, headers row 1."
 
-EXAMPLE = """Example, rows 2-5:
-Ledger | Bank
-101 50 | 102 75
-102 75 | 101 50
-103 20 | 104 20
-104 25 | (blank)
-Spills from G2:
-103 20  (missing from bank)
-104 25  (bank says 20)"""
+FORMULA = (
+    '=LET(l,A2:A1000,b,D2:D1000,i,UNIQUE(TOCOL(VSTACK(l,b),1)),'
+    'a,XLOOKUP(i,l,B2:B1000,""),c,XLOOKUP(i,b,E2:E1000,""),'
+    'w,FILTER(HSTACK(i,a,c,ROUND(IF(a="",-c,a-IF(c="",0,c)),2),'
+    'IF(a="","Bank only",IF(c="","Missing","Differs"))),a<>c),'
+    'IFERROR(SORTBY(w,ABS(INDEX(w,,4)),-1),"All matched"))'
+)
 
-WHEN = 'When: month-end, 1,000 ledger lines vs a bank export, no Ctrl+F per line, no helper column dragged down. Only the breaks remain.'
+EXAMPLE = """Example, Ledger | Bank:
+101 50 | 104 20
+103 20 | 101 50
+104 25 | 105 60
+Spills ID/Ledger/Bank/Diff/Status:
+105 - 60 -60 Bank only
+103 20 - 20 Missing
+104 25 20 5 Differs"""
+
+WHEN = (
+    "When: month-end, 1,000 lines vs a bank export. Matched vanish, "
+    "biggest break first; no Ctrl+F per line."
+)
 
 CHECKLIST = """Checklist:
-- #SPILL!: clear G:H below G2.
-- Everything flagged: text IDs vs numeric IDs (101 vs "101"). Convert both to one type.
-- "$50" imported as text never equals 50. Store plain numbers.
-- Blank ledger rows are skipped; a blank amount on a real ID gets flagged.
-- Duplicate IDs: XLOOKUP reads the first bank match. Dedupe first.
-- Rows past 1000 are ignored. Extend all four ranges together."""
+- ID twice (Missing + Bank only): text vs numeric ID; convert both to one type.
+- "$50" as text never equals 50: plain numbers, ROUND $ to cents.
+- Duplicate IDs: first match wins; combine duplicates first.
+- Opposite signs (bank debits -): flip one side. Past row 1000: extend all ranges."""
 
-ENTRY = "\n".join([TITLE, FORMULA, EXAMPLE, WHEN, CHECKLIST])
+ENTRY = "\n".join([TITLE, SETUP, FORMULA, EXAMPLE, WHEN, CHECKLIST])
 
 
 def main():
